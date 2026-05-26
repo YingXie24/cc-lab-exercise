@@ -27,6 +27,42 @@
         </div>
       </div>
 
+      <!-- Submitted restocking orders — only shown after at least one order is placed -->
+      <div class="card submitted-orders-card" v-if="submittedOrders.length > 0">
+        <div class="card-header">
+          <h3 class="card-title">Submitted Orders ({{ submittedOrders.length }})</h3>
+        </div>
+        <div class="table-container">
+          <table class="orders-table">
+            <thead>
+              <tr>
+                <th class="col-order-number">Order #</th>
+                <th class="col-items">Items</th>
+                <th class="col-status">Status</th>
+                <th class="col-date">Order Date</th>
+                <th class="col-date">Expected Delivery</th>
+                <th class="col-lead">Lead Time</th>
+                <th class="col-value">Total Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="order in submittedOrders" :key="order.id">
+                <td class="col-order-number"><strong>{{ order.order_number }}</strong></td>
+                <td class="col-items">{{ order.items.length }} item(s)</td>
+                <td class="col-status">
+                  <span :class="['badge', getOrderStatusClass(order.status)]">{{ order.status }}</span>
+                </td>
+                <td class="col-date">{{ formatDate(order.order_date) }}</td>
+                <td class="col-date">{{ formatDate(order.expected_delivery) }}</td>
+                <!-- Lead time: difference between expected delivery and order date in days -->
+                <td class="col-lead">{{ Math.round((new Date(order.expected_delivery) - new Date(order.order_date)) / 86400000) }} days</td>
+                <td class="col-value"><strong>{{ currencySymbol }}{{ order.total_value.toLocaleString() }}</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-header">
           <h3 class="card-title">{{ t('orders.allOrders') }} ({{ orders.length }})</h3>
@@ -96,6 +132,11 @@ export default {
     const error = ref(null)
     const orders = ref([])
 
+    // Show only restocking orders placed via the Restocking tab
+    const submittedOrders = computed(() =>
+      orders.value.filter(o => o.source === 'restocking')
+    )
+
     // Use shared filters
     const {
       selectedPeriod,
@@ -160,6 +201,7 @@ export default {
       loading,
       error,
       orders,
+      submittedOrders,
       getOrdersByStatus,
       getOrderStatusClass,
       formatDate,
@@ -275,5 +317,13 @@ export default {
 .item-meta {
   font-size: 0.813rem;
   color: #64748b;
+}
+
+.col-lead {
+  width: 100px;
+}
+
+.submitted-orders-card {
+  border-left: 4px solid #059669;
 }
 </style>
